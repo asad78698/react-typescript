@@ -1,71 +1,61 @@
-import { type AppDispatch, type RootState } from "../app/store"
-import { useDispatch, useSelector } from "react-redux"
-import { logout } from "../features/auth/authSlice"
-import { Link, useNavigate } from "react-router-dom"
-import Button from "../components/Button"
-import { usedeleteTask, useTask } from "../hooks/useTasks"
+import { useSelector, useDispatch } from "react-redux";
+import { type RootState,  type AppDispatch } from "../App/store";
+import { logout } from "../features/auth/authSlice";
+import { useNavigate, Link } from "react-router-dom";
+import Button from "../components/Button";
 
 const Dashboard = () => {
-    const { data: tasks, isLoading, error } = useTask();
-    const user = useSelector((state: RootState) => state.auth.user)
-    const dispatch = useDispatch<AppDispatch>();
-    const navigate = useNavigate();
+  const user = useSelector((state: RootState) => state.auth.user);
+  const dispatch = useDispatch<AppDispatch>();
+  const navigate = useNavigate();
 
-    const Handlelogout = () => {
-        dispatch(logout());
-        navigate("/register")
-    }
+  const tasks = [
+    { id: 1, title: "Learn React", description: "Study React fundamentals", due_date: "2025-10-01" },
+    { id: 2, title: "Build a Task App", description: "Create a CRUD task manager", due_date: "2025-10-05" },
+    { id: 3, title: "Practice Redux", description: "Learn global state management", due_date: "2025-10-07" },
+  ];
 
-    const { mutate: deleteTaskMutate } = usedeleteTask()
+  const handleLogout = () => {
+    dispatch(logout());
+    navigate("/login");
+  };
 
-    const deletTask = (id:number)=>{
-      deleteTaskMutate(id)
-      navigate("/home")
-    }
+  return (
+    <div>
+      <div className="flex flex-col justify-center items-center p-4">
+        <p><strong>Welcome</strong> {user?.name || "Guest"}</p>
+        <p><strong>Email</strong> {user?.email || "user@gmail.com"}</p>
+        <Button btn_text="Logout" onClick={handleLogout} />
+      </div>
 
-    if (isLoading) {
-        return <p>Loading tasks...</p>;
-    }
+      <h2 className="text-center text-2xl p-4">Find Your All Tasks Here</h2>
 
-    if (error) {
-        return <p>Error fetching tasks</p>;
-    }
+      {tasks.length ? (
+        <ul className="p-4 flex gap-4 justify-center items-center">
+          {tasks.map((task) => (
+            <li key={task.id} className="border rounded-xl p-4 shadow">
+              <p className="text-gray-500">ID: {task.id}</p>
+              <h3 className="font-semibold text-lg">{task.title}</h3>
+              <p className="text-gray-600">{task.description}</p>
+              <p className="text-sm text-gray-400">📅 {task.due_date}</p>
 
-    return (
-        <>
-            <div>
-                {user ? (<>
-                    <div className="flex flex-col justify-center items-center p-4 w-fit">
-                        <p><strong>Welcome</strong>, {user.name}</p>
-                        <p><strong>Email</strong> {user.email}</p>
-                        <Button btn_text="Logout" onClick={Handlelogout} />
-                    </div>
-                </>) : (<p>No user found</p>)}
-            </div>
-            {tasks?.length ? (
-                <ul className="p-4 flex flex-row justify-center items-center">
-                    {tasks.map((task) => (
-                        <>
-                        <li key={task.id}>
-                            <p>{task.id}</p>
-                            <h3 className="font-semibold">{task.title}</h3>
-                            <p className="text-gray-600">{task.description}</p>
-                            <p className="text-sm text-gray-400">📅 {task.due_date}</p>
-                        </li>
-                        <div className="flex  flex-col">
-                        {task.id != null && (
-                          <>
-                            <Link to={`/update-task/${task.id}`}>Update Task</Link>
-                            <Button btn_text="delete" onClick={() => deletTask(task.id as number)} />
-                          </>
-                        )}
-                        </div> 
-                        </>
-                    ))}
-                </ul>
-            ) : <p>No Task Found</p>}
-        </>
-    )
-}
+              <div className="flex gap-2 mt-2">
+                <Link to={`/update-task/${task.id}`}>
+                  <Button type="button" btn_text="Update Task" />
+                </Link>
+                <Button
+                  btn_text="Delete"
+                  onClick={() => alert(`Task with ID ${task.id} deleted!`)}
+                />
+              </div>
+            </li>
+          ))}
+        </ul>
+      ) : (
+        <p className="text-center text-gray-600">No Tasks Found</p>
+      )}
+    </div>
+  );
+};
 
-export default Dashboard
+export default Dashboard;
