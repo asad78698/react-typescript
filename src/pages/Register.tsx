@@ -22,7 +22,7 @@ const Register = () => {
             console.log(name,email,password);
             dispatch(login({ name: name, email, password }));
             console.log("User is logged in");
-            navigate("/home");
+            navigate("/login");
         } catch (error) {
             console.log(error);
         }
